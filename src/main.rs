@@ -40,6 +40,8 @@ mod tokens;
 mod ui;
 mod vault;
 
+#[cfg(test)] mod tests;
+
 /// Maximum number of LSP requests processed concurrently by the server.
 ///
 /// The forked `tower-lsp` defaults this to 4. That is far too low: a few slow
