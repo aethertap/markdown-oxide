@@ -12,5 +12,5 @@ fn cpu_hang_newline_link() {
     let settings = Settings::new(Path::new(CPU_HANG_VAULT), &capabilities).unwrap();
     let vault = Vault::construct_vault(&settings, Path::new(CPU_HANG_VAULT)).unwrap();
     vault.select_references(Some(Path::new("bad_link\n")));
-    vault.to_symbol_informations(&crate::vault::Referenceable::UnresovledFile( PathBuf::from("bad_link"), &"bad_link".to_owned()));
+    vault.to_symbol_informations(&crate::vault::Referenceable::UnresolvedFile( PathBuf::from("bad_link"), &"bad_link".to_owned()));
 }
