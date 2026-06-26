@@ -1,0 +1,55 @@
+# kbn.toml — kanban configuration for this project.
+#
+# `kbn init` writes this file with kbn's built-in defaults spelled out, so you
+# can see and edit every knob in one place. The file is OPTIONAL: delete it and
+# kbn behaves identically to what is written below. A malformed file, however,
+# is a hard error (a typo should never silently disable your config).
+#
+# Relative paths resolve against the PROJECT ROOT — the parent of `kanban/` —
+# so `link_roots = ["notes"]` means the sibling `notes/` directory.
+
+# Extra directories whose markdown files are valid [[wikilink]] targets, on top
+# of the kanban tree (which is always resolvable). Point this at your design
+# docs so task bodies can link to them. Default: none.
+link_roots = []
+
+# Named subprojects ("scopes"). A scope's `dirs` map a working directory to the
+# scope, so `kbn new` run from inside one defaults the task to that scope; the
+# names are also the valid `--scope` values. Omit entirely for a single-project
+# repo (the default). Repeat the block once per scope:
+#
+# [[scopes]]
+# name = "frontend"
+# dirs = ["apps/web"]
+#
+# [[scopes]]
+# name = "backend"
+# dirs = ["crates/server", "crates/shared"]
+
+# Sparse-rank spacing between consecutive `seq` values. Larger gaps mean a
+# reorder usually rewrites a single file instead of renumbering the folder.
+[seq]
+gap = 100
+
+[defaults]
+# Status a `kbn subplan` child receives when `--status` is omitted.
+subplan_status = "planning"
+
+# Scaffold sections per template kind, and which section holds the one-line
+# summary surfaced by `kbn summarize`. The summary_section must be one of the
+# listed sections.
+[templates.task]
+sections = ["Summary", "Goal", "Approach", "Verification"]
+summary_section = "Summary"
+
+[templates.issue]
+sections = ["Summary", "Problem", "Hypotheses", "Experiments", "Resolution"]
+summary_section = "Summary"
+
+# Section names whose emptiness blocks a lifecycle transition (top-level, since
+# these apply to any file type, not just issues): a task can't move to
+# `resolved` with an empty `## Resolution`, nor to `abandoned` with an empty
+# `## Abandon`.
+[gates]
+resolved = "Resolution"
+abandoned = "Abandon"
