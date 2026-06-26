@@ -26,6 +26,25 @@ pub fn semantic_tokens_full(
                 .collect()
         });
 
+    // A semantic token may not span multiple lines (LSP spec), and its length
+    // must never underflow. A reference whose text wraps across a newline (e.g.
+    // `[link\ntext](#ref)`) has `range.end` on a later line than `range.start`,
+    // so `end.character - start.character` would underflow. In debug that
+    // panics; in release it wraps to a huge u32, and the editor then spins at
+    // 100% trying to highlight a ~4-billion-character token. Clamp such tokens
+    // to the remainder of their start line and use saturating subtraction.
+    let token_length = |range: &crate::vault::MyRange| -> u32 {
+        if range.start.line == range.end.line {
+            range.end.character.saturating_sub(range.start.character)
+        } else {
+            vault
+                .select_line(path, range.start.line as isize)
+                .map(|line| line.len() as u32)
+                .unwrap_or(range.start.character)
+                .saturating_sub(range.start.character)
+        }
+    };
+
     let tokens = references_in_file
         .into_iter()
         .sorted_by_key(|(_, reference)| {
@@ -47,7 +66,7 @@ pub fn semantic_tokens_full(
                     SemanticToken {
                         delta_line: range.start.line,
                         delta_start: range.start.character,
-                        length: range.end.character - range.start.character,
+                        length: token_length(&range),
                         token_type: if is_unresolved { 1 } else { 0 },
                         token_modifiers_bitset: 0,
                     },
@@ -57,13 +76,19 @@ pub fn semantic_tokens_full(
                     .chain(iter::once((
                         reference,
                         SemanticToken {
-                            delta_line: range.start.line - prev_ref.data().range.start.line,
+                            delta_line: range
+                                .start
+                                .line
+                                .saturating_sub(prev_ref.data().range.start.line),
                             delta_start: if range.start.line == prev_ref.data().range.start.line {
-                                range.start.character - prev_ref.data().range.start.character
+                                range
+                                    .start
+                                    .character
+                                    .saturating_sub(prev_ref.data().range.start.character)
                             } else {
                                 range.start.character
                             },
-                            length: range.end.character - range.start.character,
+                            length: token_length(&range),
                             token_type: if is_unresolved { 1 } else { 0 },
                             token_modifiers_bitset: 0,
                         },
