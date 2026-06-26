@@ -464,8 +464,11 @@ impl<'a> Completer<'a> for WikiLinkCompleter<'a> {
 
         let line_chars = vault.select_line(path, line as isize)?;
 
+        // An empty line has no characters to complete against; bail rather than
+        // underflowing `len() - 1`.
+        let last_index = line_chars.len().checked_sub(1)?;
         let index = line_chars
-            .get(0..=(character.min(line_chars.len() - 1)))? // select only the characters up to the cursor
+            .get(0..=character.min(last_index))? // select only the characters up to the cursor
             .iter()
             .enumerate() // attach indexes
             .tuple_windows() // window into pairs of characters
